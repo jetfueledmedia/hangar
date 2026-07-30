@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HANGAR — provenance-gated generative media</title>
+<style>
+:root{--bg:#0b0f14;--panel:#131a22;--line:#243040;--ink:#e6edf5;--dim:#8fa3ba;
+--ok:#3fb96b;--bad:#e0574f;--gold:#ffd24a;--blue:#4a9eff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:26px 22px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101821,#0b0f14)}
+h1{margin:0;font-size:23px;letter-spacing:.4px}
+h1 span{color:var(--gold)}
+.sub{color:var(--dim);margin-top:7px;max-width:80ch}
+.wrap{max-width:1080px;margin:0 auto;padding:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);margin-bottom:6px}
+select,button{font:inherit;background:#0e151d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button{background:#1c4f8a;border-color:#2a6cb8;cursor:pointer;font-weight:600}
+button:hover{background:#215ea6}
+button:disabled{background:#243040;border-color:var(--line);color:#66788c;cursor:not-allowed}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.cap{color:var(--dim);font-size:13px;margin-top:10px}
+.att{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px;margin-top:12px;background:#0e151d}
+.att.rej{border-left-color:var(--bad)}
+.att.kept{border-left-color:var(--ok)}
+.att h3{margin:0 0 8px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;letter-spacing:.8px;padding:3px 8px;border-radius:20px;text-transform:uppercase;font-weight:700}
+.tag.rej{background:#3a1a18;color:#ff9b95}
+.tag.kept{background:#12331f;color:#7ee89f}
+.acc{font-variant-numeric:tabular-nums;color:var(--dim)}
+.gates{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.g{font-size:11px;padding:3px 8px;border-radius:6px;background:#12331f;color:#7ee89f}
+.g.no{background:#3a1a18;color:#ff9b95}
+.why{color:var(--dim);font-style:italic;margin:6px 0}
+.resp{background:#1a2230;border-left:3px solid var(--gold);padding:9px 12px;border-radius:0 8px 8px 0;margin-top:9px;font-size:14px}
+.resp b{color:var(--gold)}
+.lin{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--dim);margin-top:8px;word-break:break-all}
+img.shot{max-width:260px;border-radius:8px;border:1px solid var(--line);margin-top:10px;display:block}
+a{color:var(--blue)}
+.links{margin-top:9px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+.err{background:#3a1a18;border:1px solid #7a342e;padding:12px;border-radius:8px;color:#ffb4ae}
+footer{color:var(--dim);font-size:13px;padding:8px 22px 40px;text-align:center}
+code{background:#0e151d;padding:2px 6px;border-radius:5px;font-size:13px}
+</style></head><body>
+<header><div class="wrap" style="padding:0">
+<h1>HANGAR — <span>provenance-gated</span> generative media</h1>
+<p class="sub">Genblaze can prove what produced an asset. It has no opinion about whether the asset is
+<em>right</em>. For a publisher whose credibility rests on subject accuracy, provenance alone solves
+half the problem. HANGAR adds the missing half: every image is graded against a verified
+public-domain reference, and a rejection becomes a <b>linked child run</b> — so the lineage records
+what was attempted, what the reviewer objected to, and what changed in response. The image you
+publish arrives carrying the evidence of everything discarded to get there.</p>
+</div></header>
+
+<div class="wrap">
+<div class="panel">
+<div class="row">
+<div><label for="subj">Subject</label><select id="subj"></select></div>
+<div><label for="style">Style</label><select id="style"></select></div>
+<div><label for="tries">Max attempts</label><select id="tries">
+<option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div><button id="go">Generate</button></div>
+</div>
+<div class="cap" id="cap">loading…</div>
+</div>
+<div id="out"></div>
+</div>
+<footer id="foot"></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+let poll=null;
+
+async function boot(){
+  const r=await fetch('/api/catalogue'); const d=await r.json();
+  $('#subj').innerHTML=d.subjects.map(s=>`<option>${s}</option>`).join('');
+  $('#style').innerHTML=d.styles.map(s=>`<option>${s}</option>`).join('');
+  const b=d.bucket||{};
+  $('#cap').textContent=`GPU: ${d.capacity.busy?'busy':'free'} · ${d.capacity.remaining}/${d.capacity.limit} generations left this hour · one at a time`;
+  $('#foot').innerHTML=`Storage: ${d.storage} — ${b.runs||0} runs, ${b.objects||0} objects. `
+    +`Assets and manifests live in a <b>private</b> bucket; every link here is a short-lived presigned GET.`;
+}
+
+function gates(a){
+  if(!a.gates) return '';
+  return '<div class="gates">'+Object.entries(a.gates).map(([k,v])=>
+    `<span class="g ${v?'':'no'}">${v?'✓':'✕'} ${k.replace(/_/g,' ')}</span>`).join('')+'</div>';
+}
+
+function card(a){
+  const rej=a.outcome==='REJECTED';
+  return `<div class="att ${rej?'rej':'kept'}">
+    <h3>Attempt ${a.attempt}
+      <span class="tag ${rej?'rej':'kept'}">${a.outcome}</span>
+      <span class="acc">accuracy ${a.accuracy??'—'} · seed ${a.seed}</span></h3>
+    ${gates(a)}
+    ${a.critic_reason?`<div class="why">“${a.critic_reason}” — ${a.critic_model}</div>`:''}
+    ${a.response_to_rejection?`<div class="resp"><b>Response:</b> ${a.response_to_rejection}</div>`:''}
+    ${a.image?`<img class="shot" src="${a.image}" alt="attempt ${a.attempt}">`:''}
+    <div class="links">
+      ${a.image?`<a href="${a.image}" target="_blank">asset on B2</a>`:''}
+      ${a.manifest?`<a href="${a.manifest}" target="_blank">provenance manifest</a>`:''}
+    </div>
+    <div class="lin">run ${a.run_id}${a.parent_run_id?` &nbsp;←&nbsp; parent ${a.parent_run_id}`:' (root)'}<br>sha256 ${a.sha256||'—'}</div>
+  </div>`;
+}
+
+function render(j){
+  const head=`<div class="panel"><b>${j.subject}</b> · ${j.style} · state: ${j.state}`
+    +(j.rejected?` · <span style="color:var(--bad)">${j.rejected} rejected</span>`:'')+`</div>`;
+  const err=j.error?`<div class="err">${j.error}</div>`:'';
+  $('#out').innerHTML=head+err+j.attempts.map(card).join('');
+}
+
+async function tick(id){
+  const r=await fetch('/api/job/'+id); const j=await r.json();
+  render(j);
+  if(j.state!=='running'){ clearInterval(poll); poll=null; $('#go').disabled=false; boot(); }
+}
+
+$('#go').onclick=async()=>{
+  $('#go').disabled=true;
+  $('#out').innerHTML='<div class="panel">Starting… first attempt takes ~40s on the GPU.</div>';
+  const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({subject:$('#subj').value,style:$('#style').value,max_attempts:+$('#tries').value})});
+  if(!r.ok){ const e=await r.json(); $('#out').innerHTML=`<div class="err">${e.detail}</div>`; $('#go').disabled=false; return; }
+  const {job_id}=await r.json();
+  poll=setInterval(()=>tick(job_id),2500); tick(job_id);
+};
+boot();
+</script></body></html>

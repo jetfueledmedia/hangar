@@ -1,0 +1,118 @@
+{
+ "subject": "P-51 Mustang",
+ "prompt": "technical cutaway blueprint illustration of a P-51 Mustang, clean line art, annotated panel lines, drafting paper, no text labels",
+ "sink": "Backblaze B2 bucket 'jfm-hangar-media' region us-east-005 (hierarchical keys)",
+ "attempts": [
+  {
+   "attempt": 1,
+   "run_id": "1d83b910-0706-4e95-8f40-dc2b8447d8df",
+   "parent_run_id": null,
+   "seed": 656798211,
+   "params": {
+    "guidance": 6.0,
+    "steps": 30,
+    "framing_margin": 0.12,
+    "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+    "control_strength": 0.65
+   },
+   "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/1d83b910-0706-4e95-8f40-dc2b8447d8df/assets/5631e081-669a-4fad-be3d-94dae09f64e9.png",
+   "sha256": "fb892fd69dacd200e38c7ea42ed5cbbf0a64a9586d1cc6b90d64f7109bd0550d",
+   "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/1d83b910-0706-4e95-8f40-dc2b8447d8df/manifest.json",
+   "verdict": {
+    "determined": true,
+    "passed": false,
+    "accuracy": 90,
+    "gates": {
+     "subject_correct": true,
+     "is_artwork": true,
+     "no_gibberish_text": true,
+     "subject_fully_in_frame": true
+    },
+    "failed_gates": [
+     "accuracy 90 < 97"
+    ],
+    "model": "llava:7b",
+    "keep_min": 97,
+    "reason": "The image is a digital rendering of a P-51 Mustang. It accurately depicts the aircraft's shape and markings, but some details may be stylized or simplified for artistic purposes."
+   },
+   "ts": 1785430353.8949685,
+   "outcome": "REJECTED",
+   "response_to_rejection": "below accuracy threshold -> raise sampler steps to 38"
+  },
+  {
+   "attempt": 2,
+   "run_id": "78fdf363-28f7-4cc2-b4ea-e365181a5f2a",
+   "parent_run_id": "1d83b910-0706-4e95-8f40-dc2b8447d8df",
+   "seed": 689746883,
+   "params": {
+    "guidance": 6.0,
+    "steps": 38,
+    "framing_margin": 0.12,
+    "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+    "control_strength": 0.65
+   },
+   "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/78fdf363-28f7-4cc2-b4ea-e365181a5f2a/assets/ac463e25-2dbf-415b-bf38-1214fa0c6c4f.png",
+   "sha256": "e0d7cc0efa4ee148d6fdefb42e5562c9d28f02fc28cf375c1f0febfa5cda6780",
+   "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/78fdf363-28f7-4cc2-b4ea-e365181a5f2a/manifest.json",
+   "verdict": {
+    "determined": true,
+    "passed": false,
+    "accuracy": 80,
+    "gates": {
+     "subject_correct": true,
+     "is_artwork": true,
+     "no_gibberish_text": true,
+     "subject_fully_in_frame": false
+    },
+    "failed_gates": [
+     "subject_fully_in_frame"
+    ],
+    "model": "llava:7b",
+    "keep_min": 97,
+    "reason": "The image shows a detailed technical drawing of a P-51 Mustang. The aircraft type is correct, and the image is an artwork. However, the subject is not fully in frame as it is partially cut off by the "
+   },
+   "ts": 1785430389.148151,
+   "outcome": "REJECTED",
+   "response_to_rejection": "cropped -> widen framing margin to 0.18"
+  },
+  {
+   "attempt": 3,
+   "run_id": "9e2d0b76-ce38-4f0d-9f03-3c7542db2076",
+   "parent_run_id": "78fdf363-28f7-4cc2-b4ea-e365181a5f2a",
+   "seed": 39319266,
+   "params": {
+    "guidance": 6.0,
+    "steps": 38,
+    "framing_margin": 0.18,
+    "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+    "control_strength": 0.65
+   },
+   "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/9e2d0b76-ce38-4f0d-9f03-3c7542db2076/assets/0f883946-d774-437f-b5ed-5f167e6832eb.png",
+   "sha256": "2b400bf2ed0e8e40db5fbff8e02ef1493159937b49ec5d2a723b615bf25c89c0",
+   "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/9e2d0b76-ce38-4f0d-9f03-3c7542db2076/manifest.json",
+   "verdict": {
+    "determined": true,
+    "passed": false,
+    "accuracy": 80,
+    "gates": {
+     "subject_correct": true,
+     "is_artwork": true,
+     "no_gibberish_text": true,
+     "subject_fully_in_frame": false
+    },
+    "failed_gates": [
+     "subject_fully_in_frame"
+    ],
+    "model": "llava:7b",
+    "keep_min": 97,
+    "reason": "The image is a digital rendering of a P-51 Mustang. It appears to be an accurate representation of the aircraft's design and markings. However, it is not fully within the frame as there are parts of t"
+   },
+   "ts": 1785430417.5608408,
+   "outcome": "REJECTED",
+   "response_to_rejection": "cropped -> widen framing margin to 0.24"
+  }
+ ],
+ "kept": null,
+ "rejected_count": 3,
+ "ts": 1785430417.5623434
+}

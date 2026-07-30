@@ -1,0 +1,73 @@
+{
+ "subject": "P-51 Mustang",
+ "prompt": "technical cutaway blueprint illustration of a P-51 Mustang, clean line art, annotated panel lines, drafting paper, no text labels",
+ "sink": "Backblaze B2 bucket 'jfm-hangar-media' region us-east-005 (hierarchical keys)",
+ "attempts": [
+  {
+   "attempt": 1,
+   "run_id": "175a9b93-b37e-4459-a329-0a7ca3dc0a5e",
+   "parent_run_id": null,
+   "seed": 529727214,
+   "params": {
+    "guidance": 6.0,
+    "steps": 30,
+    "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+    "control_strength": 0.65
+   },
+   "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/175a9b93-b37e-4459-a329-0a7ca3dc0a5e/assets/49334f90-7819-4bb7-9261-6153eb671e07.png",
+   "sha256": "f99a7bfb07a4a121cbc19ed23fb64bad093406fa17c8eecae28b211dada0d9fe",
+   "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/175a9b93-b37e-4459-a329-0a7ca3dc0a5e/manifest.json",
+   "verdict": {
+    "determined": true,
+    "passed": true,
+    "accuracy": 90,
+    "gates": {
+     "subject_correct": true,
+     "is_artwork": true,
+     "no_gibberish_text": true,
+     "subject_fully_in_frame": true
+    },
+    "failed_gates": [],
+    "model": "llava:7b",
+    "keep_min": 82,
+    "reason": "The image is a detailed technical illustration of an aircraft, specifically the P-51 Mustang. It accurately depicts the aircraft's design and markings, providing a clear and precise representation of "
+   },
+   "ts": 1785430192.8962097,
+   "outcome": "KEPT"
+  }
+ ],
+ "kept": {
+  "attempt": 1,
+  "run_id": "175a9b93-b37e-4459-a329-0a7ca3dc0a5e",
+  "parent_run_id": null,
+  "seed": 529727214,
+  "params": {
+   "guidance": 6.0,
+   "steps": 30,
+   "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+   "control_strength": 0.65
+  },
+  "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/175a9b93-b37e-4459-a329-0a7ca3dc0a5e/assets/49334f90-7819-4bb7-9261-6153eb671e07.png",
+  "sha256": "f99a7bfb07a4a121cbc19ed23fb64bad093406fa17c8eecae28b211dada0d9fe",
+  "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/175a9b93-b37e-4459-a329-0a7ca3dc0a5e/manifest.json",
+  "verdict": {
+   "determined": true,
+   "passed": true,
+   "accuracy": 90,
+   "gates": {
+    "subject_correct": true,
+    "is_artwork": true,
+    "no_gibberish_text": true,
+    "subject_fully_in_frame": true
+   },
+   "failed_gates": [],
+   "model": "llava:7b",
+   "keep_min": 82,
+   "reason": "The image is a detailed technical illustration of an aircraft, specifically the P-51 Mustang. It accurately depicts the aircraft's design and markings, providing a clear and precise representation of "
+  },
+  "ts": 1785430192.8962097,
+  "outcome": "KEPT"
+ },
+ "rejected_count": 0,
+ "ts": 1785430192.896396
+}

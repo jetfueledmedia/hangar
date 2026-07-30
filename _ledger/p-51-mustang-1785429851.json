@@ -1,0 +1,81 @@
+{
+ "subject": "P-51 Mustang",
+ "prompt": "technical cutaway blueprint illustration of a P-51 Mustang, clean line art, annotated panel lines, drafting paper, no text labels",
+ "sink": "Backblaze B2 bucket 'jfm-hangar-media' region us-east-005 (hierarchical keys)",
+ "attempts": [
+  {
+   "attempt": 1,
+   "run_id": "e4b19380-57ad-442e-a52a-654187be3564",
+   "parent_run_id": null,
+   "seed": 1926212227,
+   "params": {
+    "guidance": 6.0,
+    "steps": 30,
+    "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+    "control_strength": 0.65
+   },
+   "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/e4b19380-57ad-442e-a52a-654187be3564/assets/118383b4-117b-419f-9e40-173a2e973aa6.png",
+   "sha256": "016687a25b8bab16053b3a40bd925f5dc40f63060e7136492af4f4b6671299da",
+   "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/e4b19380-57ad-442e-a52a-654187be3564/manifest.json",
+   "verdict": {
+    "determined": true,
+    "passed": false,
+    "accuracy": 80,
+    "gates": {
+     "subject_correct": true,
+     "is_artwork": true,
+     "no_gibberish_text": true,
+     "subject_fully_in_frame": false
+    },
+    "failed_gates": [
+     "subject_fully_in_frame"
+    ],
+    "model": "llava:7b",
+    "keep_min": 82,
+    "reason": "The image is a digital artwork and not a photograph. The aircraft appears to be a P-51 Mustang, but the perspective and proportions are stylized and may not accurately represent the real subject."
+   },
+   "ts": 1785429824.7682104,
+   "outcome": "REJECTED",
+   "response_to_rejection": "cropped -> widen framing margin to 0.14"
+  },
+  {
+   "attempt": 2,
+   "run_id": "c427d32f-f790-4366-916c-c5e7c99f07d6",
+   "parent_run_id": "e4b19380-57ad-442e-a52a-654187be3564",
+   "seed": 2001188085,
+   "params": {
+    "guidance": 6.0,
+    "steps": 30,
+    "reference_image": "/home/stevemax5522/maximus/cohort/aircraft_refs/P-51_Mustang_1782789637762.jpg",
+    "control_strength": 0.65,
+    "framing_margin": 0.14
+   },
+   "asset_url": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/c427d32f-f790-4366-916c-c5e7c99f07d6/assets/6e072fd5-deb9-4e7d-bd7d-2333d7549c73.png",
+   "sha256": "abf5657c2bfa0db6a50f52e4e1bcb6e0d02d67987eabc0b8ed7395a71c232da0",
+   "manifest_uri": "https://s3.us-east-005.backblazeb2.com/jfm-hangar-media/genblaze/runs/2026-07-30/c427d32f-f790-4366-916c-c5e7c99f07d6/manifest.json",
+   "verdict": {
+    "determined": true,
+    "passed": false,
+    "accuracy": 80,
+    "gates": {
+     "subject_correct": true,
+     "is_artwork": true,
+     "no_gibberish_text": true,
+     "subject_fully_in_frame": false
+    },
+    "failed_gates": [
+     "subject_fully_in_frame"
+    ],
+    "model": "llava:7b",
+    "keep_min": 82,
+    "reason": "The image is a digital rendering or illustration of a P-51 Mustang. It captures the general shape and markings of the aircraft but may not be fully accurate in terms of specific details such as the ex"
+   },
+   "ts": 1785429851.6512005,
+   "outcome": "REJECTED",
+   "response_to_rejection": "cropped -> widen framing margin to 0.20"
+  }
+ ],
+ "kept": null,
+ "rejected_count": 2,
+ "ts": 1785429851.6525984
+}
