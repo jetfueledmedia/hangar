@@ -1,1 +1,8 @@
-__pycache__/\n*.pyc\n_out/\n_ledger/\n_local_assets/\n.env\nvenv/\n
+__pycache__/
+*.pyc
+_out/
+_ledger/
+_local_assets/
+.env
+venv/
+*.bak.*

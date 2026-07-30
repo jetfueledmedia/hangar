@@ -1,1 +1,5 @@
-genblaze-core>=0.3.8\ngenblaze-s3>=0.3.6\nboto3\nfastapi\nuvicorn[standard]\n
+genblaze-core>=0.3.8
+genblaze-s3>=0.3.6
+boto3
+fastapi
+uvicorn[standard]
