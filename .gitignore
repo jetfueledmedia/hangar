@@ -6,3 +6,4 @@ _local_assets/
 .env
 venv/
 *.bak.*
+_video/

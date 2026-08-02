@@ -93,6 +93,16 @@ def run_gated(subject, prompt, reference_image=None, model="sdxl",
                "manifest_uri": getattr(result.manifest, "manifest_uri", None),
                "verdict": verdict, "ts": time.time()}
 
+        if not verdict.get("determined"):
+            # UNDETERMINED is not a rejection. Escalating here would burn the remaining
+            # attempts against a critic that cannot answer, and the lineage would record
+            # parameter changes made in response to nothing. Stop and say so.
+            rec["outcome"] = "UNGRADED"
+            attempts.append(rec)
+            if progress:
+                progress(rec)
+            break
+
         if verdict.get("passed"):
             rec["outcome"] = "KEPT"
             attempts.append(rec)

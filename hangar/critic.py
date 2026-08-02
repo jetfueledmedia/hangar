@@ -21,6 +21,9 @@ import urllib.request
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 VISION_MODEL = os.environ.get("HANGAR_CRITIC_MODEL", "llava:7b")
 KEEP_MIN = int(os.environ.get("HANGAR_KEEP_MIN", "82"))
+SOCKET_TIMEOUT = int(os.environ.get("HANGAR_CRITIC_SOCKET_TIMEOUT", "60"))
+DEADLINE = int(os.environ.get("HANGAR_CRITIC_DEADLINE", "150"))
+WARM_DEADLINE = int(os.environ.get("HANGAR_CRITIC_WARM_DEADLINE", "420"))
 
 RUBRIC = """You are a strict technical reviewer for an aviation publisher.
 Compare the generated image to the subject named below. Answer ONLY with compact JSON:
@@ -48,16 +51,32 @@ def grade(image_path, subject, keep_min=None):
         "stream": False,
         "format": "json",
         "options": {"temperature": 0},
+        # Keep the vision model resident. A cold load was taking longer than the whole
+        # deadline, so every run came back UNGRADED - the gate could not gate.
+        "keep_alive": os.environ.get("HANGAR_CRITIC_KEEP_ALIVE", "30m"),
     }).encode()
     req = urllib.request.Request(OLLAMA + "/api/generate", data=body,
                                 headers={"Content-Type": "application/json"})
+
+    def _call():
+        with urllib.request.urlopen(req, timeout=SOCKET_TIMEOUT) as fh:
+            return json.load(fh).get("response") or "{}"
+
+    # HARD DEADLINE. urlopen's timeout is per socket operation, so a server that holds
+    # the connection open while it loads a model never trips it - which is exactly how a
+    # job wedged for minutes and never released the single-run lock. Run the call on a
+    # worker and abandon it on a wall-clock deadline instead.
+    import concurrent.futures as _cf
     try:
-        with urllib.request.urlopen(req, timeout=180) as fh:
-            raw = json.load(fh).get("response") or "{}"
+        with _cf.ThreadPoolExecutor(max_workers=1) as ex:
+            raw = ex.submit(_call).result(timeout=DEADLINE)
         v = json.loads(raw)
+    except _cf.TimeoutError:
+        return {"determined": False, "passed": False, "accuracy": 0, "gates": {},
+                "reason": "critic exceeded the %ss deadline (model loading or overloaded)" % DEADLINE}
     except Exception as exc:
-        return {"determined": False, "passed": False, "accuracy": 0,
-                "reason": "critic unreachable: %s" % exc, "gates": {}}
+        return {"determined": False, "passed": False, "accuracy": 0, "gates": {},
+                "reason": "critic unreachable: %s" % exc}
 
     gates = {k: bool(v.get(k)) for k in
              ("subject_correct", "is_artwork", "no_gibberish_text", "subject_fully_in_frame")}
@@ -72,3 +91,18 @@ def grade(image_path, subject, keep_min=None):
     return {"determined": True, "passed": passed, "accuracy": acc, "gates": gates,
             "failed_gates": failed_gates, "model": VISION_MODEL,
             "keep_min": keep_min, "reason": str(v.get("reason") or "")[:200]}
+
+
+def warm(timeout=None):
+    """Load the vision model before it is needed. Called at startup so the first real
+    grade is not paying a cold-start cost it cannot afford."""
+    body = json.dumps({"model": VISION_MODEL, "prompt": "ok", "stream": False,
+                       "keep_alive": os.environ.get("HANGAR_CRITIC_KEEP_ALIVE", "30m")}).encode()
+    req = urllib.request.Request(OLLAMA + "/api/generate", data=body,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout or WARM_DEADLINE) as fh:
+            fh.read()
+        return True
+    except Exception:
+        return False

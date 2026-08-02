@@ -22,6 +22,7 @@ button:disabled{background:#243040;border-color:var(--line);color:#66788c;cursor
 .cap{color:var(--dim);font-size:13px;margin-top:10px}
 .att{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:14px;margin-top:12px;background:#0e151d}
 .att.rej{border-left-color:var(--bad)}
+.att.ung{border-left-color:#c8862e}
 .att.kept{border-left-color:var(--ok)}
 .att h3{margin:0 0 8px;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tag{font-size:11px;letter-spacing:.8px;padding:3px 8px;border-radius:20px;text-transform:uppercase;font-weight:700}
@@ -88,7 +89,7 @@ function gates(a){
 }
 
 function card(a){
-  const rej=a.outcome==='REJECTED';
+  const rej=a.outcome==='REJECTED'||a.outcome==='UNGRADED';
   return `<div class="att ${rej?'rej':'kept'}">
     <h3>Attempt ${a.attempt}
       <span class="tag ${rej?'rej':'kept'}">${a.outcome}</span>

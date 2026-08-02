@@ -15,6 +15,7 @@ import time
 import uuid
 
 MAX_PER_HOUR = int(os.environ.get("HANGAR_MAX_PER_HOUR", "12"))
+JOB_DEADLINE = int(os.environ.get("HANGAR_JOB_DEADLINE", "900"))
 REF_DIR = pathlib.Path(os.environ.get(
     "HANGAR_REF_DIR", str(pathlib.Path.home() / "maximus" / "cohort" / "aircraft_refs")))
 
@@ -49,7 +50,35 @@ def _prune():
         _recent.pop(0)
 
 
+def reap_stale():
+    """Release the single-run lock if the holder has blown its deadline.
+
+    One-at-a-time is only a real guard if something can take the lock BACK. Without this,
+    any thread that blocks on an external service (it was Ollama holding a connection open
+    while it loaded a model) leaves the app permanently 'busy' with a dead button.
+    """
+    global _running
+    with _lock:
+        rid = _running
+        if not rid:
+            return None
+        j = _jobs.get(rid)
+        if not j:
+            _running = None
+            return "orphan lock released"
+        age = time.time() - j["started"]
+        if age > JOB_DEADLINE and j["state"] == "running":
+            j["state"] = "error"
+            j["error"] = ("abandoned after %ds - the run exceeded its deadline; "
+                          "the lock was released so the app stays usable" % int(age))
+            j["finished"] = time.time()
+            _running = None
+            return "reaped %s after %ds" % (rid, int(age))
+    return None
+
+
 def capacity():
+    reap_stale()
     with _lock:
         _prune()
         return {"used_last_hour": len(_recent), "limit": MAX_PER_HOUR,

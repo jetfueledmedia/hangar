@@ -14,12 +14,29 @@ import os
 PRESIGN_TTL = int(os.environ.get("HANGAR_PRESIGN_TTL", "3600"))
 
 
+def _region():
+    r = os.environ.get("B2_REGION")
+    if r:
+        return r
+    host = os.environ.get("B2_S3_ENDPOINT", "").split("//")[-1]
+    if host.startswith("s3.") and ".backblazeb2.com" in host:
+        return host[len("s3."):].split(".backblazeb2.com")[0] or None
+    return None
+
+
 @functools.lru_cache(maxsize=1)
 def _client():
+    """B2 presigned URLs are region- and signature-version-sensitive. Without an explicit
+    region boto3 signs as its default and every presigned link comes back 401 - which looks
+    exactly like a permissions problem and is not."""
     import boto3
+    from botocore.config import Config
     return boto3.client("s3", endpoint_url=os.environ["B2_S3_ENDPOINT"],
+                        region_name=_region(),
                         aws_access_key_id=os.environ["B2_KEY_ID"],
-                        aws_secret_access_key=os.environ["B2_APP_KEY"])
+                        aws_secret_access_key=os.environ["B2_APP_KEY"],
+                        config=Config(signature_version="s3v4",
+                                      s3={"addressing_style": "path"}))
 
 
 def _bucket():

@@ -18,6 +18,14 @@ from .storage import build_sink
 
 app = FastAPI(title="HANGAR", version="0.1.0", docs_url="/api/docs")
 
+
+@app.on_event("startup")
+async def _warm_critic():
+    import threading
+
+    from . import critic as _c
+    threading.Thread(target=_c.warm, daemon=True).start()
+
 UI = pathlib.Path(__file__).with_name("ui.html")
 
 
