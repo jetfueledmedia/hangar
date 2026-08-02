@@ -73,11 +73,14 @@ Each failure maps to a **specific lever**, not a reroll:
 | wrong/ambiguous subject | tighten reference conditioning (`--cn_scale`) |
 | drifted photographic | raise style guidance |
 | cropped | widen framing margin (`--margin`) |
-| gibberish lettering | suppress text in the prompt |
+| invented lettering | reseed under the server-side no-text template |
 | below threshold only | raise sampler steps |
 
-A retry that changes nothing is noise. Every child run differs from its parent in a way the
-lineage explains.
+Three of the four objections move a **numeric generation lever** (`--cn_scale`, guidance,
+`--margin`, steps) that is threaded all the way to the GPU. The fourth — invented lettering —
+is already forbidden by the server-composed prompt, so a repeat is reseeded and recorded rather
+than silently kept. Either way a retry that changes nothing is noise: every child run differs
+from its parent — at minimum a fresh seed, usually a lever — in a way the lineage explains.
 
 ### Worked example (real run, threshold raised to 97 to force the loop)
 
